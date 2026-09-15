@@ -1,0 +1,46 @@
+MAGE-TAB Version	1.1
+Investigation Title	Spatial transcriptomic profiling of healthy brain and RCAS-derived glioblastoma in a mouse model using 10x Genomics Visium HD
+Experiment Description	One healthy mouse brain and one glioblastoma tumor derived in the RCAS/Nestin-Tv-a mouse model were processed using the 10x Genomics Visium HD Spatial Gene Expression chemistry.
+Experimental Design	disease state design
+Experimental Design Term Source REF	EFO
+Experimental Design Term Accession Number	EFO:0001756
+Experimental Factor Name	disease
+Experimental Factor Type	disease
+Experimental Factor Term Source REF	EFO
+Experimental Factor Term Accession Number	EFO_0000408
+Person Last Name	Lindgren	Pietras
+Person First Name	David	Alexander
+Person Mid Initials
+Person Email	david.lindgren@med.lu.se	alexander.pietras@med.lu.se
+Person Phone
+Person Fax
+Person Address	Medicon Village building 404:C3 Scheelevägen 8 SE-223 63 Lund	Medicon Village building 404:C3 Scheelevägen 8 SE-223 63 Lund
+Person Affiliation	Dpt of Translational Cancer Research Lund University	Dpt of Translational Cancer Research Lund University
+Person Roles	submitter	investigator
+Date of Experiment	2025-12-04
+Public Release Date	2026-03-29
+PubMed ID
+Publication DOI
+Publication Author List
+Publication Title
+Publication Status
+Publication Status Term Source REF
+Publication Status Term Accession Number
+Protocol Name	P-MTAB-161534	P-MTAB-161535	P-MTAB-161536	P-MTAB-161537	P-MTAB-161538	P-MTAB-161539
+Protocol Type	sample collection protocol	nucleic acid extraction protocol	nucleic acid library construction protocol	nucleic acid sequencing protocol	high throughput sequence alignment protocol	normalization data transformation protocol
+Protocol Term Source REF	EFO	EFO	EFO	EFO	EFO	EFO
+Protocol Term Accession Number	EFO_0005518	EFO_0002944	EFO_0004184	EFO_0004170	EFO_0004917	EFO_0003816
+Protocol Description	Mouse brain tissue (one healthy and one RCAS-derived glioma) was collected and post-fixed in 4% paraformaldehyde for 24 hours, dehydrated, and embedded in paraffin. Sections of 3 µm thickness were cut from the FFPE blocks and mounted onto standard glass slides for histological preparation and subsequent spatial transcriptomic processing. 	RNA quality was assessed from each FFPE block by processing ten 5 µm sections using the RNeasy FFPE Kit (Qiagen 73504). Extracted RNA was analyzed on an Agilent Bioanalyzer to determine DV200 values and confirm that they met the recommended threshold for Visium HD spatial transcriptomics. 	Tissue sections mounted on glass slides were H&E stained prior to hybridization. Probe hybridization was performed using the Visium Mouse Transcriptome Probe Set v2.0 (mm10-2020-A), supplemented with custom-designed probes targeting RCAS-derived transgenes (one probe for human PDGFB and two probes for RFP). Following hybridization, slides were processed using the Visium CytAssist instrument to transfer probe-labeled tissue onto Visium HD slides.	Visium HD spatial gene expression libraries were sequenced on an Illumina platform following the manufacturer’s recommendations for Visium HD library specifications. Raw FASTQ files were generated for downstream processing using 10x Genomics spaceranger software.	Raw FASTQ files were processed with spaceranger (v4.0.1, 10x Genomics) using a custom Visium HD reference composed of the mm10-2020-A genome and Visium Mouse Transcriptome Probe Set v2.0 extended with custom probes targeting human PDGFB and RFP. 	Raw FASTQ files were processed with spaceranger (v4.0.1, 10x Genomics) using a custom Visium HD reference composed of the mm10-2020-A genome and Visium Mouse Transcriptome Probe Set v2.0 extended with custom probes targeting human PDGFB and RFP.
+Protocol Hardware				Illumina NovaSeq X		
+Protocol Software					spaceranger (v4.0.1, 10x Genomics)	spaceranger (v4.0.1, 10x Genomics)
+Term Source Name	EFO
+Term Source File	http://www.ebi.ac.uk/efo/
+Term Source Version
+SDRF File	E-MTAB-16420.sdrf.txt
+Comment[AEExperimentType]	RNA-seq of coding RNA
+Comment[TemplateType]	Animal - High-throughput sequencing
+Comment[RelatedExperiment]	E-MTAB-16421
+Comment[SecondaryAccession]	ERP186828
+Comment[SequenceDataURI]	http://www.ebi.ac.uk/ena/data/view/ERR16047923-ERR16047923	http://www.ebi.ac.uk/ena/data/view/ERR16047923-ERR16047924	http://www.ebi.ac.uk/ena/data/view/ERR16047924-ERR16047925	http://www.ebi.ac.uk/ena/data/view/ERR16047925-ERR16047926	http://www.ebi.ac.uk/ena/data/view/ERR16047926-ERR16047926
+Comment[Submitted Name]	Spatial transcriptomic profiling of healthy brain and RCAS-derived glioblastoma in a mouse model using 10x Genomics Visium HD
+Comment[ArrayExpressAccession]	E-MTAB-16420

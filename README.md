@@ -11,12 +11,25 @@ GBM spatial boundary analysis: tumor–normal interface structure, spatial trans
 | `/publicfs10/fs10-m9/home/m9s004832/code` | Nested git repo (source working copy) |
 | `/publicfs10/fs10-m9/home/m9s004832/GBM_spatial_boundary/code` | Git submodule of the same repo |
 
-Clone with submodules:
+On this HPC, `code/` is linked with a relative submodule URL (`../code`). Git 2.38+ blocks `file://` clones unless you allow them:
 
 ```bash
-git clone --recurse-submodules <this-repo-url>
-# or after a normal clone:
-git submodule update --init --recursive
+git -c protocol.file.allow=always submodule update --init --recursive
 ```
 
 The existing `~/code` tree is a legacy index of analysis scripts (mostly symlinks into `projects/*/scripts/`). New GBM spatial-boundary scripts can be added in that shared repo so both working copies stay in sync.
+
+## GitHub
+
+Local git is on branch `main`. A GitHub remote has not been created yet because this login node has no `gh` session (SSH key is not registered on GitHub; HTTPS credentials are empty). After logging in:
+
+```bash
+export http_proxy="${http_proxy:-http://172.18.1.1:8888}"
+export https_proxy="${https_proxy:-http://172.18.1.1:8888}"
+export PATH="$HOME/.local/bin:$PATH"
+gh auth login --hostname github.com --git-protocol https --web
+cd /publicfs10/fs10-m9/home/m9s004832/GBM_spatial_boundary
+gh repo create GBM_spatial_boundary --private --source=. --remote=origin --push
+```
+
+`--private` matches `cisGRN`; several older repos under `dongyijun20` are public if you prefer `--public` instead.

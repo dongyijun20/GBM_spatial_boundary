@@ -1,0 +1,450 @@
+{
+  "accno" : "E-MTAB-16420",
+  "attributes" : [ {
+    "name" : "Title",
+    "value" : "Spatial transcriptomic profiling of healthy brain and RCAS-derived glioblastoma in a mouse model using 10x Genomics Visium HD"
+  }, {
+    "name" : "ReleaseDate",
+    "value" : "2026-03-29"
+  }, {
+    "name" : "RootPath",
+    "value" : "E-MTAB-16420"
+  }, {
+    "name" : "AttachTo",
+    "value" : "ArrayExpress"
+  } ],
+  "section" : {
+    "accno" : "s-E-MTAB-16420",
+    "type" : "Study",
+    "attributes" : [ {
+      "name" : "Title",
+      "value" : "Spatial transcriptomic profiling of healthy brain and RCAS-derived glioblastoma in a mouse model using 10x Genomics Visium HD"
+    }, {
+      "name" : "Study type",
+      "value" : "RNA-seq of coding RNA",
+      "valqual" : [ {
+        "name" : "Ontology",
+        "value" : "EFO"
+      }, {
+        "name" : "TermId",
+        "value" : "EFO_0003738"
+      } ]
+    }, {
+      "name" : "Organism",
+      "value" : "Mus musculus"
+    }, {
+      "name" : "Description",
+      "value" : "One healthy mouse brain and one glioblastoma tumor derived in the RCAS/Nestin-Tv-a mouse model were processed using the 10x Genomics Visium HD Spatial Gene Expression chemistry."
+    } ],
+    "links" : [ [ {
+      "url" : "E-MTAB-16421",
+      "attributes" : [ {
+        "name" : "Type",
+        "value" : "Biostudies"
+      } ]
+    } ], [ {
+      "url" : "ERP186828",
+      "attributes" : [ {
+        "name" : "Type",
+        "value" : "ENA"
+      } ]
+    } ] ],
+    "subsections" : [ [ {
+      "accno" : "P-MTAB-161534",
+      "type" : "Protocols",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "P-MTAB-161534"
+      }, {
+        "name" : "Type",
+        "value" : "sample collection protocol",
+        "valqual" : [ {
+          "name" : "Ontology",
+          "value" : "EFO"
+        }, {
+          "name" : "TermId",
+          "value" : "EFO_0005518"
+        } ]
+      }, {
+        "name" : "Description",
+        "value" : "Mouse brain tissue (one healthy and one RCAS-derived glioma) was collected and post-fixed in 4% paraformaldehyde for 24 hours, dehydrated, and embedded in paraffin. Sections of 3 µm thickness were cut from the FFPE blocks and mounted onto standard glass slides for histological preparation and subsequent spatial transcriptomic processing."
+      }, {
+        "name" : "Hardware"
+      }, {
+        "name" : "Software"
+      } ]
+    }, {
+      "accno" : "P-MTAB-161535",
+      "type" : "Protocols",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "P-MTAB-161535"
+      }, {
+        "name" : "Type",
+        "value" : "nucleic acid extraction protocol",
+        "valqual" : [ {
+          "name" : "Ontology",
+          "value" : "EFO"
+        }, {
+          "name" : "TermId",
+          "value" : "EFO_0002944"
+        } ]
+      }, {
+        "name" : "Description",
+        "value" : "RNA quality was assessed from each FFPE block by processing ten 5 µm sections using the RNeasy FFPE Kit (Qiagen 73504). Extracted RNA was analyzed on an Agilent Bioanalyzer to determine DV200 values and confirm that they met the recommended threshold for Visium HD spatial transcriptomics."
+      }, {
+        "name" : "Hardware"
+      }, {
+        "name" : "Software"
+      } ]
+    }, {
+      "accno" : "P-MTAB-161536",
+      "type" : "Protocols",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "P-MTAB-161536"
+      }, {
+        "name" : "Type",
+        "value" : "nucleic acid library construction protocol",
+        "valqual" : [ {
+          "name" : "Ontology",
+          "value" : "EFO"
+        }, {
+          "name" : "TermId",
+          "value" : "EFO_0004184"
+        } ]
+      }, {
+        "name" : "Description",
+        "value" : "Tissue sections mounted on glass slides were H&E stained prior to hybridization. Probe hybridization was performed using the Visium Mouse Transcriptome Probe Set v2.0 (mm10-2020-A), supplemented with custom-designed probes targeting RCAS-derived transgenes (one probe for human PDGFB and two probes for RFP). Following hybridization, slides were processed using the Visium CytAssist instrument to transfer probe-labeled tissue onto Visium HD slides."
+      }, {
+        "name" : "Hardware"
+      }, {
+        "name" : "Software"
+      } ]
+    }, {
+      "accno" : "P-MTAB-161537",
+      "type" : "Protocols",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "P-MTAB-161537"
+      }, {
+        "name" : "Type",
+        "value" : "nucleic acid sequencing protocol",
+        "valqual" : [ {
+          "name" : "Ontology",
+          "value" : "EFO"
+        }, {
+          "name" : "TermId",
+          "value" : "EFO_0004170"
+        } ]
+      }, {
+        "name" : "Description",
+        "value" : "Visium HD spatial gene expression libraries were sequenced on an Illumina platform following the manufacturer’s recommendations for Visium HD library specifications. Raw FASTQ files were generated for downstream processing using 10x Genomics spaceranger software."
+      }, {
+        "name" : "Hardware",
+        "value" : "Illumina NovaSeq X"
+      }, {
+        "name" : "Software"
+      } ]
+    }, {
+      "accno" : "P-MTAB-161538",
+      "type" : "Protocols",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "P-MTAB-161538"
+      }, {
+        "name" : "Type",
+        "value" : "high throughput sequence alignment protocol",
+        "valqual" : [ {
+          "name" : "Ontology",
+          "value" : "EFO"
+        }, {
+          "name" : "TermId",
+          "value" : "EFO_0004917"
+        } ]
+      }, {
+        "name" : "Description",
+        "value" : "Raw FASTQ files were processed with spaceranger (v4.0.1, 10x Genomics) using a custom Visium HD reference composed of the mm10-2020-A genome and Visium Mouse Transcriptome Probe Set v2.0 extended with custom probes targeting human PDGFB and RFP."
+      }, {
+        "name" : "Hardware"
+      }, {
+        "name" : "Software",
+        "value" : "spaceranger (v4.0.1, 10x Genomics)"
+      } ]
+    }, {
+      "accno" : "P-MTAB-161539",
+      "type" : "Protocols",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "P-MTAB-161539"
+      }, {
+        "name" : "Type",
+        "value" : "normalization data transformation protocol",
+        "valqual" : [ {
+          "name" : "Ontology",
+          "value" : "EFO"
+        }, {
+          "name" : "TermId",
+          "value" : "EFO_0003816"
+        } ]
+      }, {
+        "name" : "Description",
+        "value" : "Raw FASTQ files were processed with spaceranger (v4.0.1, 10x Genomics) using a custom Visium HD reference composed of the mm10-2020-A genome and Visium Mouse Transcriptome Probe Set v2.0 extended with custom probes targeting human PDGFB and RFP."
+      }, {
+        "name" : "Hardware"
+      }, {
+        "name" : "Software",
+        "value" : "spaceranger (v4.0.1, 10x Genomics)"
+      } ]
+    } ], {
+      "type" : "Author",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "David Lindgren"
+      }, {
+        "name" : "Email",
+        "value" : "david.lindgren@med.lu.se"
+      }, {
+        "name" : "Role",
+        "value" : "submitter"
+      }, {
+        "name" : "affiliation",
+        "value" : "o1",
+        "reference" : true
+      } ]
+    }, {
+      "type" : "Author",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "Alexander Pietras"
+      }, {
+        "name" : "Email",
+        "value" : "alexander.pietras@med.lu.se"
+      }, {
+        "name" : "Role",
+        "value" : "investigator"
+      }, {
+        "name" : "affiliation",
+        "value" : "o2",
+        "reference" : true
+      } ]
+    }, {
+      "accno" : "o1",
+      "type" : "Organization",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "Dpt of Translational Cancer Research Lund University"
+      }, {
+        "name" : "Address",
+        "value" : "Medicon Village building 404:C3 Scheelevägen 8 SE-223 63 Lund"
+      } ]
+    }, {
+      "accno" : "o2",
+      "type" : "Organization",
+      "attributes" : [ {
+        "name" : "Name",
+        "value" : "Dpt of Translational Cancer Research Lund University"
+      }, {
+        "name" : "Address",
+        "value" : "Medicon Village building 404:C3 Scheelevägen 8 SE-223 63 Lund"
+      } ]
+    }, {
+      "accno" : "s-samples-factors-E-MTAB-16420",
+      "type" : "Samples",
+      "attributes" : [ {
+        "name" : "Sample count",
+        "value" : "2"
+      }, {
+        "name" : "Experimental Designs",
+        "value" : "disease state design",
+        "valqual" : [ {
+          "name" : "Ontology",
+          "value" : "EFO"
+        }, {
+          "name" : "TermId",
+          "value" : "EFO:0001756"
+        } ]
+      }, {
+        "name" : "Experimental Factors",
+        "value" : "disease",
+        "valqual" : [ {
+          "name" : "TermName",
+          "value" : "disease"
+        } ]
+      } ],
+      "subsections" : [ {
+        "accno" : "exp_factor-E-MTAB-16420",
+        "type" : "Experimental Factors",
+        "attributes" : [ {
+          "name" : "Disease",
+          "value" : "normal"
+        }, {
+          "name" : "Disease",
+          "value" : "tumor"
+        } ]
+      }, {
+        "accno" : "source_chars-E-MTAB-16420",
+        "type" : "Source Characteristics",
+        "attributes" : [ {
+          "name" : "Organism",
+          "value" : "Mus musculus"
+        }, {
+          "name" : "Strain",
+          "value" : "mixed"
+        }, {
+          "name" : "Developmental stage",
+          "value" : "adult"
+        }, {
+          "name" : "Organism part",
+          "value" : "brain"
+        }, {
+          "name" : "Sex",
+          "value" : "female"
+        }, {
+          "name" : "Sex",
+          "value" : "male"
+        }, {
+          "name" : "Individual",
+          "value" : "1089"
+        }, {
+          "name" : "Individual",
+          "value" : "1083"
+        }, {
+          "name" : "Disease",
+          "value" : "normal"
+        }, {
+          "name" : "Disease",
+          "value" : "tumor"
+        }, {
+          "name" : "Sample_type",
+          "value" : "Healthy"
+        }, {
+          "name" : "Sample_type",
+          "value" : "Primary"
+        }, {
+          "name" : "Spaceranger_id",
+          "value" : "HB_1089"
+        }, {
+          "name" : "Spaceranger_id",
+          "value" : "TP_1083"
+        }, {
+          "name" : "Fastq_id",
+          "value" : "1089_Normal_MouseBrain_1"
+        }, {
+          "name" : "Fastq_id",
+          "value" : "7"
+        } ]
+      } ]
+    }, {
+      "accno" : "s-assays-data-E-MTAB-16420",
+      "type" : "Assays and Data",
+      "attributes" : [ {
+        "name" : "Assay count",
+        "value" : "4"
+      }, {
+        "name" : "Technology",
+        "value" : "Sequencing assay"
+      }, {
+        "name" : "Assay by Molecule",
+        "value" : "RNA assay"
+      } ],
+      "subsections" : [ {
+        "accno" : "processed-data",
+        "type" : "Processed Data",
+        "files" : [ [ {
+          "path" : "TP_1083_outs_full.tar.gz",
+          "size" : 12308411757,
+          "attributes" : [ {
+            "name" : "Description",
+            "value" : "Processed Data"
+          } ],
+          "type" : "file"
+        }, {
+          "path" : "metadata-spatial-HB_1089.tar.gz",
+          "size" : 609655536,
+          "attributes" : [ {
+            "name" : "Description",
+            "value" : "Processed Data"
+          } ],
+          "type" : "file"
+        }, {
+          "path" : "metadata-spatial-TP_1083.tar.gz",
+          "size" : 609655519,
+          "attributes" : [ {
+            "name" : "Description",
+            "value" : "Processed Data"
+          } ],
+          "type" : "file"
+        }, {
+          "path" : "HB_1089_outs_full.tar.gz",
+          "size" : 17619590273,
+          "attributes" : [ {
+            "name" : "Description",
+            "value" : "Processed Data"
+          } ],
+          "type" : "file"
+        }, {
+          "path" : "references-spaceranger.tar.gz",
+          "size" : 10304911300,
+          "attributes" : [ {
+            "name" : "Description",
+            "value" : "Processed Data"
+          } ],
+          "type" : "file"
+        } ] ]
+      }, {
+        "accno" : "mt-E-MTAB-16420",
+        "type" : "MAGE-TAB Files",
+        "files" : [ [ {
+          "path" : "E-MTAB-16420.idf.txt",
+          "size" : 4666,
+          "attributes" : [ {
+            "name" : "Type",
+            "value" : "IDF File"
+          }, {
+            "name" : "Format",
+            "value" : "tab-delimited text"
+          }, {
+            "name" : "Description",
+            "value" : "Investigation Design Format (IDF)"
+          } ],
+          "type" : "file"
+        }, {
+          "path" : "E-MTAB-16420.sdrf.txt",
+          "size" : 7352,
+          "attributes" : [ {
+            "name" : "Type",
+            "value" : "SDRF File"
+          }, {
+            "name" : "Format",
+            "value" : "tab-delimited text"
+          }, {
+            "name" : "Description",
+            "value" : "Sample and Data Relationship Format (SDRF)"
+          } ],
+          "type" : "file"
+        } ] ]
+      } ]
+    }, {
+      "accno" : "score-E-MTAB-16420",
+      "type" : "MINSEQE Score",
+      "attributes" : [ {
+        "name" : "Exp. Design",
+        "value" : "*"
+      }, {
+        "name" : "Protocols",
+        "value" : "*"
+      }, {
+        "name" : "Variables",
+        "value" : "*"
+      }, {
+        "name" : "Processed",
+        "value" : "*"
+      }, {
+        "name" : "Raw",
+        "value" : "*"
+      } ]
+    } ]
+  },
+  "type" : "submission"
+}
