@@ -21,15 +21,10 @@ The existing `~/code` tree is a legacy index of analysis scripts (mostly symlink
 
 ## GitHub
 
-Local git is on branch `main`. A GitHub remote has not been created yet because this login node has no `gh` session (SSH key is not registered on GitHub; HTTPS credentials are empty). After logging in:
+Private repo: https://github.com/dongyijun20/GBM_spatial_boundary (`main`).
+
+The `code/` submodule URL is the HPC-local path `../code` (`~/code`). Cloning this GitHub repo on another machine will **not** fetch `code/` until that sibling repo exists locally (or the submodule URL is pointed at a published git remote). On this HPC, keep using:
 
 ```bash
-export http_proxy="${http_proxy:-http://172.18.1.1:8888}"
-export https_proxy="${https_proxy:-http://172.18.1.1:8888}"
-export PATH="$HOME/.local/bin:$PATH"
-gh auth login --hostname github.com --git-protocol https --web
-cd /publicfs10/fs10-m9/home/m9s004832/GBM_spatial_boundary
-gh repo create GBM_spatial_boundary --private --source=. --remote=origin --push
+git -c protocol.file.allow=always submodule update --init --recursive
 ```
-
-`--private` matches `cisGRN`; several older repos under `dongyijun20` are public if you prefer `--public` instead.
