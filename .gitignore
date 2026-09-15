@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.Rhistory
+.Rproj.user/
+*.h5ad
+*.h5
+*.rds
+*.RData
+data/
+outputs/
+logs/
+tmp/
+.cursor/
