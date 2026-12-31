@@ -1,4 +1,6 @@
-# GBM spatial boundary · HD40 N6
+# GBM spatial boundary · snRNA annotation and HD40 N6
+
+The `annotation` branch contains the [snRNA-seq annotation workflow](#single-nucleus-annotation), the export of its three-level training reference and the Visium HD workflow. For HD cells, start with the steps below.
 
 **N6 assigns each native 2 µm bin to the nearest nuclear region strictly within 6 µm.** The release uses StarDist-B at a fixed score threshold of 0.40 and reruns annotation on the resulting raw counts. The version string is `HD40_N6_v1_StarDistB_P040_N6_QC50`.
 
@@ -30,15 +32,62 @@ python3.11 -m venv .venv/seg
 .venv/seg/bin/python -m unittest discover -s tests -p 'test_segmentation.py' -v
 ```
 
-**RNA environment** (steps 2–6)
+**RNA environment** (snRNA and steps 2–6)
 
 ```bash
 python3.11 -m venv .venv/rna
 .venv/rna/bin/python -m pip install -r requirements-annotation.txt
 .venv/rna/bin/python -m unittest discover -s tests -p 'test_[acemr]*.py' -v
+.venv/rna/bin/python -m unittest discover -s tests -p 'test_snrna*.py' -v
 ```
 
 Choose a new output path for each run. If you start at step 3, create the parent directory for the output file first. The scripts stop if the target file or directory already exists.
+
+## Single-nucleus annotation
+
+Run this section to rebuild the per-nucleus labels used for the HD reference. If you already have reviewed v29 labels, skip to [exporting the training reference](#export-the-training-reference).
+
+The scripts replay the study's decisions from private checkpoints. They require existing atlas fits, prior labels, evidence tables and reviewed masks. They do not generate these inputs from FASTQ files. Re-estimate those inputs and review the candidate regions independently for any new cohort. The release contains no trained weights, expression matrices or nucleus IDs.
+
+### Rebuild the labels
+
+Use the RNA environment above. Set `root` to the private checkpoint directory and supply a fresh output directory. The optional `--predict` path also requires `anndata` (tested with 0.12.19).
+
+```bash
+set -e
+py=.venv/rna/bin/python
+root=inputs/checkpoints
+mkdir -p outputs/nuclei
+"$py" scripts/snrna_baseline.py --inputs "$root" --output outputs/nuclei/baseline.tsv
+"$py" scripts/snrna.py --inputs "$root" --baseline outputs/nuclei/baseline.tsv \
+  --invalid-scrublet "${FAILED_LIBRARY:?set the failed library ID}" --output outputs/nuclei/v29.tsv
+```
+
+Set `FAILED_LIBRARY` to the private sample key with the invalid Scrublet threshold before running the second command. Omit the option when all thresholds are valid. The exception suppresses only that library's binary Scrublet call. Joint high scores still exclude a nucleus.
+
+| Stage | Method | Private inputs relative to `root` |
+| --- | --- | --- |
+| Baseline | [snrna_baseline.py](scripts/snrna_baseline.py) combines raw and SoupX logistic regression votes, joint mappings, marker evidence and prior calls. Malignant state selection precedes subtype selection. | `snrna_opc_v4/reference/hierarchy.tsv`, `snrna_paired_v15/release/metadata.tsv`, `snrna_recheck_v17/restore/tables/` and the `branches`, `cnv`, `joint` and `states` checkpoints under `snrna_release_v18/` |
+| Oligodendrocyte review | [snrna_oligo.py](scripts/snrna_oligo.py) tests lineage agreement and the donor-held-out RNA and scVI neighbourhoods. | `snrna_diagnosis_v19/lineage/evidence.tsv.gz` and the `oligo`, `scVI` and `RNA` tables under `snrna_adjudication_v21/` |
+| Strict QC | [snrna.py](scripts/snrna.py) filters low counts, mitochondrial outliers, low complexity and doublets within each library. | `snrna_release_v18/branches/input/cells.tsv.gz` and `snrna_release_v18/release/hierarchy.tsv` |
+| Lineage review | [snrna_rules.py](scripts/snrna_rules.py) evaluates concordant RNA and chromosome-arm evidence, then checks selected astrocyte and OPC candidates with matched controls. | `snrna_strict_v23/{cnv,astro,opc,qc}/` and `snrna_relaxed_v24/{extract,validation}/` |
+| Final labels | Apply the reviewed v27 island exclusion by `cell_id`, then standardize the broad name to `Malignant`. | `snrna_review_v27/extract/position/mapped.tsv` or a private `--exclude` TSV with a unique `cell_id` column |
+
+Add `--predict` to the baseline command to recompute logistic regression and module scores from each library's raw and SoupX singlet H5ADs. This uses the frozen `snrna_atlas_v9` model and feature order, the library folders under `snrna_qc_v1` or `snrna_paired_v15`, and the target and control sets under `snrna_release_v18/states/branches/scores`. Without this flag the script reads the corresponding precomputed votes and scores. To start after oligodendrocyte review, replace `--baseline` and its argument with `--reviewed "$root/snrna_adjudication_v21/release/metadata.tsv"`.
+
+The final TSV has one row per retained `cell_id`, with `patient`, `sample`, `site`, `n_umi_soupx` and the three per-nucleus labels `cell_type`, `gbmspace_coarse` and `cell_subtype`. Use those three labels for analysis. The atlas display groups `figure_class` and `figure_type` can differ from a nucleus's own identity.
+
+### Export the training reference
+
+[snrna_reference.py](scripts/snrna_reference.py) joins v29 labels to the v23 SoupX CSR matrix by nucleus ID. It checks full-gene UMI totals before extracting the ordered gene panel. Supply a TSV with `gene_id` and `gene_symbol` (or `ensembl` and `gene`). Include the held-out markers in this file. Step 3 removes them during fitting.
+
+```bash
+"$py" scripts/snrna_reference.py --metadata outputs/nuclei/v29.tsv \
+  --h5ad "$root/snrna_strict_v23/snRNA_v23.h5ad" \
+  --panel inputs/panel.tsv --output outputs/nuclei/reference
+```
+
+The directory contains `counts.npz`, `cells.tsv` and `genes.tsv` for an independent fit with `annotation.py --reference outputs/nuclei/reference`. Use training rows only. To hold out donors, subset the metadata before export. Each exported row has `house=1`. The frozen N6 workflow also used an external atlas and calibrated models, which require the separate inputs in step 3.
 
 ## 1. Segment nuclei
 
