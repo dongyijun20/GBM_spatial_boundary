@@ -85,3 +85,65 @@ class TestMyeloid(unittest.TestCase):
             self.assertTrue(out.my12_omit_shift.isin(labels).all())
             self.assertTrue(out.cell_subtype.equals(out.my12_shift))
             self.assertTrue(out.reportable_subtype.isna().all())
+
+    def test_frozen_replay(self):
+        # A single donor can be scored even though a new fit is impossible.
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            fold = root / "omit" / "fold1"
+            fold.mkdir(parents=True)
+            genes = [f"gene{i}" for i in range(29)]
+            classes = np.array([f"label{i}" for i in range(11)] + [my.AMBIGUOUS])
+            cells = pd.DataFrame(dict(cell_uid=["q1", "q2"], patient_id="001"))
+            cells.to_csv(root / "cells.tsv", sep="\t", index=False)
+            pd.DataFrame(dict(gene_id=genes, gene_symbol=genes)).to_csv(
+                root / "genes.tsv", sep="\t", index=False)
+            raw = np.ones((2, 29), dtype=np.int32)
+            raw[0, 25] = 2
+            sparse.save_npz(root / "counts.npz", sparse.csr_matrix(raw))
+            calls = cells.assign(cell_type=["Myeloid", "Malignant"], model_genes=25,
+                                 gbmspace_coarse=["Myeloid", "state"], cell_subtype="old",
+                                 annotation_granular="old",
+                                 type_supported=True, strict_fine=False, stable_broad=True,
+                                 recommended_resolution="broad", reportable_subtype="",
+                                 space_cell_type="Myeloid", space_gbmspace_coarse="Myeloid",
+                                 space_cell_subtype="label0", source="expression")
+            calls.to_csv(root / "calls.tsv", sep="\t", index=False)
+            pd.DataFrame(dict(cell_subtype=["old", *classes], space_reference_n=1)).to_csv(
+                root / "hierarchy.tsv", sep="\t", index=False)
+            coeff = np.zeros((12, 25))
+            coeff[0, 0] = 1.
+            bias = np.full(12, -5.)
+            bias[0] = 1.
+            offset = np.zeros(25)
+            offset[0] = 2.
+            for folder in [root, fold]:
+                np.savez(folder / "linear.npz", classes=classes, genes=genes[:25], coef=coeff,
+                         intercept=bias, offset=offset)
+            manifest = fold / "manifest.json"
+            manifest.write_text('{"omitted":"001","verified_training":true}')
+            pd.DataFrame(dict(label=np.tile(classes, 2), source=np.repeat(["inhouse", "space"], 12),
+                              n=50, donors=3, f1=.5)).to_csv(root / "eligibility.tsv", sep="\t", index=False)
+            programs = pd.DataFrame(dict(score=["IFN", "Inflammatory", "Proliferation", "Angiogenesis"],
+                                         ensembl=genes[25:], used=True))
+            programs.to_csv(root / "programs.tsv", sep="\t", index=False)
+            out = my.run(root, root / "calls.tsv", frozen=root, hierarchy=root / "hierarchy.tsv",
+                         programs=root / "programs.tsv")
+            self.assertEqual(out.my12_reportable.dropna().tolist(), ["label0"])
+            self.assertEqual(out.hd40_cell_subtype.dropna().tolist(), ["old"])
+            self.assertEqual(out.my12_omit_shift.iloc[0], "label0")
+            self.assertGreater(out.my12_raw_score.iloc[0], out.my12_shift_score.iloc[0])
+            self.assertEqual(out.hd40_space_comparison.iloc[0], "different_subtype")
+            self.assertEqual(out.space_comparison.iloc[0], "same_subtype")
+            self.assertAlmostEqual(out.my12_IFN.iloc[0], np.log1p(20000 / 30))
+            self.assertEqual(out.malignant_state.dropna().tolist(), ["state"])
+            calls.assign(cell_type="Other").to_csv(root / "other.tsv", sep="\t", index=False)
+            other = my.run(root, root / "other.tsv", frozen=root, hierarchy=root / "hierarchy.tsv",
+                           programs=root / "programs.tsv")
+            self.assertEqual(set(other), set(out))
+            self.assertTrue(other.my12_shift.isna().all())
+            manifest.write_text('{"omitted":"other","verified_training":true}')
+            with self.assertRaisesRegex(ValueError, "held-out donor"):
+                my.run(root, root / "calls.tsv", frozen=root)
+            with self.assertRaisesRegex(ValueError, "Choose frozen"):
+                my.run(root, root / "calls.tsv", frozen=root, calibration="means.tsv")

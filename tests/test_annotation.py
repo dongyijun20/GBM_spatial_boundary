@@ -1,13 +1,14 @@
 """Synthetic cells exercise hierarchy, gene alignment, support and vetoes."""
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from scripts.annotation import annotate, load_counts, weights
+from scripts.annotation import HOLD, annotate, fit, load_counts, proc, save_model, weights
 from scripts.annotation_rules import FLAGS, LEVELS, MARKERS, revise
 
 
@@ -52,6 +53,78 @@ class AnnotationTest(unittest.TestCase):
                                     "label": ["Astrocytes", "Astro", "A", "Malignant", "Tumor", "M"],
                                     "n_in": 50, "donors_in": 3, "f1_in": .5,
                                     "n_space": 50, "donors_space": 3, "f1_space": .5})
+
+    def frozen(self, bad_omission=False, bad_panel=False):
+        folder = self.ref / "frozen"
+        folder.mkdir()
+        cells, genes, raw = load_counts(self.ref)
+        cells["patient_id"] = cells.patient_id.replace({"X": "007"})
+        use = (~genes.gene_symbol.isin(HOLD)).to_numpy()
+        panel = genes.gene_id[use].to_list()
+        x = proc(raw[:, use])
+        specs = [("pooled", "", ["007", "Y", "Z"]), ("space", "", ["Z"]),
+                 ("v29", "", ["007", "Y"]), ("personal", "007", ["007", "Y", "Z"]),
+                 ("omit", "007", ["Y", "Z"]), ("v29_personal", "007", ["007"])]
+        rows = []
+        for role, patient, donors in specs:
+            keep = cells.patient_id.isin(donors).to_numpy()
+            model = fit(x[keep], cells[keep].reset_index(drop=True))
+            weight = ""
+            if role == "personal":
+                weight = "1"
+                # A known directional perturbation detects accidental use of the pooled route.
+                model[0, "all"][1].coef_ *= -1
+            if bad_omission and role == "omit":
+                donors.append("007")
+            ids = panel[::-1] if bad_panel and role == "space" else panel
+            save_model(folder / (role + ".npz"), model, ids, donors)
+            rows.append((role, patient, role + ".npz", weight))
+        pd.DataFrame(rows, columns=["role", "patient_id", "file", "personal_weight"]).to_csv(
+            folder / "models.tsv", sep="\t", index=False)
+        query, _, _ = load_counts(self.query)
+        query["patient_id"] = query["patient"] = "007"
+        query["qc_version"] = "N6"
+        query["use_paired_reference"] = [0, 0, 1, 1, 1]
+        query.to_csv(self.query / "cells.tsv", sep="\t", index=False)
+        return folder
+
+    def test_frozen_routes(self):
+        folder = self.frozen()
+        with patch("scripts.annotation.fit", side_effect=AssertionError("Unexpected refit")):
+            initial = annotate(self.query, frozen=folder)
+            paired = annotate(self.query, frozen=folder, force_paired=True)
+        self.assertTrue(initial.patient_id.eq("007").all())
+        self.assertTrue(initial.patient.eq("007").all())
+        self.assertTrue(initial.annotation_version.eq("N6").all())
+        self.assertTrue(initial.matched.all())
+        self.assertTrue(pd.isna(initial.omit_cell_subtype.iloc[0]))
+        self.assertEqual(initial.reference_used_paired.tolist(), [False, False, True, True, True])
+        self.assertTrue(paired.reference_used_paired.all())
+        self.assertTrue(paired.hd40_reference_matched.equals(initial.reference_used_paired))
+        self.assertEqual(initial.cell_subtype.tolist(), ["A", "M", "M", "Unclassified", "M"])
+        self.assertEqual(paired.cell_subtype.tolist(), ["M", "A", "M", "Unclassified", "M"])
+        self.assertEqual(initial.omit_cell_subtype.iloc[2], "A")
+        self.assertEqual(initial.space_cell_subtype.iloc[2], "A")
+        self.assertEqual(initial.v29_cell_subtype.iloc[2], "A")
+        self.assertTrue(initial.stable_broad.iloc[0])
+        self.assertFalse(initial.type_supported.any())
+        evidence = initial[["cell_uid", "reference_used_paired"]].copy()
+        evidence[FLAGS] = False
+        evidence["cnv_status"] = np.where(initial.reference_used_paired, "ok", "unpaired")
+        d = annotate(self.query, frozen=folder, evidence=evidence, checks=self.checks)
+        self.assertEqual(d.recommended_resolution.tolist(), ["subtype", "broad", "review", "review", "review"])
+        with self.assertRaisesRegex(ValueError, "another reference route"):
+            annotate(self.query, frozen=folder, evidence=evidence, force_paired=True)
+
+    def test_frozen_omit_rejects_donor_leak(self):
+        folder = self.frozen(bad_omission=True)
+        with self.assertRaisesRegex(ValueError, "whole-donor omission"):
+            annotate(self.query, frozen=folder)
+
+    def test_frozen_gene_order(self):
+        folder = self.frozen(bad_panel=True)
+        with self.assertRaisesRegex(ValueError, "feature order"):
+            annotate(self.query, frozen=folder)
 
     def test_prediction(self):
         d = annotate(self.query, self.ref)

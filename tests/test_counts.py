@@ -14,10 +14,24 @@ from scripts.counts import assign, build, label_frames, pool
 
 
 class CountsTest(unittest.TestCase):
-    def test_unique_strict_distance(self):
+    def test_nearest_strict_distance(self):
         polygons = [sh.box(0, 0, 2, 2), sh.box(5, 0, 7, 2)]
-        pts = sh.points([[-2, 1], [-1.999, 1], [1, 1], [3.1, 1], [4, 1], [7, 1], [9, 1]])
-        np.testing.assert_array_equal(assign(pts, sh.STRtree(polygons)), [0, 1, 1, -1, 2, 2, 0])
+        pts = sh.points([[-6, 1], [-5.999, 1], [1, 1], [3.1, 1], [3.5, 1], [4, 1], [13, 1]])
+        np.testing.assert_array_equal(assign(pts, sh.STRtree(polygons)), [0, 1, 1, 1, -1, 2, 0])
+        # Reversing polygon input cannot change which geometry wins.
+        np.testing.assert_array_equal(assign(pts, sh.STRtree(polygons[::-1])), [0, 2, 2, 2, -1, 1, 0])
+
+    def test_interior_boundary_and_tolerance(self):
+        tree = sh.STRtree([sh.box(0, 0, 3, 3), sh.box(2, 0, 5, 3)])
+        pts = sh.points([[2, 1], [2.5, 1], [3, 1], [2, 0], [0, 0]])
+        np.testing.assert_array_equal(assign(pts, tree), [1, -1, 2, -1, 1])
+        tree = sh.STRtree([sh.box(-2, 0, -1, 1), sh.box(1, 0, 2, 1)])
+        np.testing.assert_array_equal(assign(sh.points([[1e-12, .5], [1e-8, .5]]), tree), [-1, 2])
+
+    def test_nuclear_region_not_center(self):
+        # The larger nucleus has the more distant centroid but the closer outline.
+        tree = sh.STRtree([sh.box(0, 0, 15, 4), sh.box(18, 1, 19, 3)])
+        np.testing.assert_array_equal(assign(sh.points([[16, 2], [16.5, 2]]), tree), [1, -1])
 
     def test_qc_boundaries(self):
         raw = np.ones((5, 30), dtype=int)
@@ -64,7 +78,7 @@ class CountsTest(unittest.TestCase):
                 x = sparse.csr_matrix(np.ones((4, 30), dtype=np.int32))
                 for key in ("shape", "indices", "indptr", "data"):
                     m[key] = x.shape[::-1] if key == "shape" else getattr(x, key)
-            pd.DataFrame([dict(strip="s", patient_id="donor", left=0, top=0, right=4, bottom=4)]
+            pd.DataFrame([dict(strip="s", patient_id="donor", use_paired_reference=0, left=0, top=0, right=4, bottom=4)]
                          ).to_csv(root / "frames.tsv", sep="\t", index=False)
             spec = dict(um_per_pixel=1, nuclei="nuclei.npz", matrix="raw.h5", feature_slice="slice.h5",
                         positions="xy.parquet", frames="frames.tsv")
@@ -74,6 +88,9 @@ class CountsTest(unittest.TestCase):
             cells = pd.read_table(query / "cells.tsv")
             self.assertEqual(cells.cell_uid.tolist(), ["SD40:B:capture1:7", "SD40:B:capture2:7"])
             self.assertEqual(cells.patient_id.nunique(), 1)
+            self.assertTrue(cells.use_paired_reference.eq(0).all())
+            self.assertTrue(cells.qc_version.str.contains("_N6_").all())
+            np.testing.assert_array_equal(cells.combined_row_0based, [0, 1])
             self.assertTrue((cells.total_umi == 60).all() and (cells.centroid_x_um == 2).all())
             ref = root / "ref"
             ref.mkdir()

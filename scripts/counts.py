@@ -1,4 +1,4 @@
-"""Assign 2 µm Visium HD bins to StarDist polygons and pool raw integer UMI."""
+"""N6: pool native 2 µm bins at the nearest StarDist nuclear region within 6 µm."""
 import argparse
 from math import isqrt
 from pathlib import Path
@@ -9,17 +9,33 @@ import pandas as pd
 import pyarrow.parquet as pq
 import shapely as sh
 from scipy import sparse
+from scipy.spatial import cKDTree
+
+
+VERSION = "HD40_N6_v1_StarDistB_P040_N6_QC50"
+RADIUS_UM = 6.0
 
 
 def assign(points, tree):
-    """Return a 1-based polygon row, 0 for no match or -1 for competition (µm)."""
-    i, j = tree.query(points, predicate="dwithin", distance=2.0)
-    # GEOS dwithin includes equality. The U2 rule is strictly less than 2 µm.
-    keep = sh.distance(points[i], tree.geometries[j]) < 2.0
-    i, j = i[keep], j[keep]
+    """1-based polygon row, 0 uncovered, -1 tied. All geometry is in µm."""
+    i, j = tree.query(points, predicate="dwithin", distance=RADIUS_UM)
+    d2 = sh.distance(points[i], tree.geometries[j]) ** 2
+    keep = d2 < RADIUS_UM ** 2
+    i, j, d2 = i[keep], j[keep], d2[keep]
+    # As in the native kernel, strict interiors rank before exact boundaries.
+    # Two overlapping interiors tie regardless of distance to the two centroids.
+    inside = np.flatnonzero((d2 == 0) & sh.within(points[i], tree.geometries[j]))
+    if len(inside):
+        edges = sh.boundary(tree.geometries[j[inside]])
+        depth = sh.distance(points[i[inside]], edges)
+        d2[inside[depth > 1e-10]] = -1.0
+    best = np.full(len(points), np.inf)
+    np.minimum.at(best, i, d2)
+    closest = np.abs(d2 - best[i]) < 1e-10
+    rows = i[closest]
     result = np.zeros(len(points), dtype=np.int32)
-    result[i] = j + 1
-    result[np.bincount(i, minlength=len(points)) > 1] = -1
+    result[rows] = j[closest] + 1
+    result[np.bincount(rows, minlength=len(points)) > 1] = -1
     return result
 
 
@@ -71,7 +87,7 @@ def map_bins(positions, mask, raw, polygons, scale, size):
     if not seen.all():
         raise ValueError("Duplicate or missing position barcode")
     if not np.any(owner > 0):
-        raise ValueError("No unique assignments. Check image registration and pixel size.")
+        raise ValueError("No N6 assignments. Check image registration and pixel size.")
     return owner
 
 
@@ -121,7 +137,7 @@ def capture(spec, root):
         ids, xy, prob = z["nucleus_id"], z["xy"], z["prob"]
     n = len(ids)
     if (not n or ids.shape != (n,) or ids.dtype.kind not in "iu" or np.any(ids <= 0)
-            or len(np.unique(ids)) != n or prob.shape != (n,) or xy.shape != (n, 32, 2)
+            or np.any(ids[1:] <= ids[:-1]) or prob.shape != (n,) or xy.shape != (n, 32, 2)
             or not np.isfinite(xy).all() or not np.all((prob > np.float32(.40)) & (prob <= 1))):
         raise ValueError("Expected selected P040 polygons with unique positive nucleus IDs")
     polys = sh.polygons(xy)
@@ -167,12 +183,29 @@ def capture(spec, root):
     cells["nucleus_x_px"], cells["nucleus_y_px"] = centers.T
     cells["probability"] = prob
     print(f"{spec.capture}: {n} nuclei, {(frame >= 0).sum()} in frame, {keep.sum()} after QC")
+    cells["area_um2"] = sh.area(polys) * scale**2
+    cells["neighbors_30um"] = cKDTree(centers).query_ball_point(centers, 30 / scale,
+                                                               return_length=True) - 1
     fields = ["strip", "patient_id"]
+    if "use_paired_reference" in frames:
+        if not frames.use_paired_reference.isin([0, 1]).all():
+            raise ValueError("use_paired_reference must be 0 or 1")
+        fields.append("use_paired_reference")
+    if "specimen" in frames:
+        fields.append("specimen")
     if "personal_weight" in frames:
         fields.append("personal_weight")
     cells = cells.loc[keep].reset_index(drop=True)
     cells[fields] = frames.iloc[frame[keep]][fields].reset_index(drop=True)
-    return counts[keep], cells, genes
+    cells["patient"] = cells.patient_id
+    cells["mt_fraction"] = cells.mt_umi / cells.total_umi
+    cells["qc_version"] = VERSION
+    cells[["pass_umi", "pass_genes", "pass_mt", "qc_pass"]] = True
+    # Original candidate IDs persist. The matrix groups strips within each capture.
+    cells["source_row_0based"] = np.arange(len(cells))
+    cells = cells.sort_values("strip", kind="stable").reset_index(drop=True)
+    cells["matrix_row_0based"] = cells.groupby("strip").cumcount()
+    return counts[np.flatnonzero(keep)[cells.source_row_0based.to_numpy()]], cells, genes
 
 
 def build(captures, output):
@@ -194,6 +227,7 @@ def build(captures, output):
     cells = pd.concat(tables, ignore_index=True)
     if cells.empty or not cells.cell_uid.is_unique:
         raise ValueError("No QC-passing cells or duplicate cell_uid")
+    cells["combined_row_0based"] = np.arange(len(cells))
     counts = sparse.vstack(matrices, format="csr")
     np.testing.assert_array_equal(counts.sum(axis=1).A1, cells.total_umi)
     output.mkdir(parents=True)
