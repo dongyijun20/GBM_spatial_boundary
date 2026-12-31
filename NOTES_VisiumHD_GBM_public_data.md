@@ -1,65 +1,61 @@
-# Public GBM Visium HD data (research notes)
+# Public Visium HD datasets for glioblastoma
 
-Access date: 2026-09-15. Research only; no large downloads.
+These notes summarize a dataset search from September 15, 2026, corrected on November 22, 2026. The archived search records in [sources/](sources/) reflect the earlier search.
 
-## Verdict
+## Human GBM on Visium HD
 
-- **Human GBM Visium HD: none found** in GEO (0 GSE), ArrayExpress/BioStudies, Zenodo, 10x Datasets, CELLxGENE, figshare.
-- **Mouse GBM Visium HD: yes, public** — E-MTAB-16420 + ENA ERP186828 FASTQ + Zenodo Seurat objects.
+[GSE290724](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE290724) contains two peritumoral samples from **one donor**. [Wu et al.](https://doi.org/10.1016/j.devcel.2025.04.022) describe the sampling in Figure 2D. Treat the two samples as observations from the same patient in any donor-level analysis.
 
-GEO `"Visium HD"[All Fields] AND gse[ETYP]` = 69 series; none are glioma/GBM.
+The GEO records for [sample A](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM8820300) and [sample B](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM8820301) provide processed count matrices, barcodes and feature lists. The deposit lacks the registered H&E images, tissue masks and full Space Ranger outputs required for [steps 1 and 2](README.md). The matrices alone cannot reproduce the image-based workflow.
 
-## True Visium HD + GBM
+## Mouse GBM on Visium HD
 
 ### E-MTAB-16420 (mouse RCAS GBM)
 
-- Title: Spatial transcriptomic profiling of healthy brain and RCAS-derived glioblastoma in a mouse model using 10x Genomics Visium HD
-- Paper: Lindgren, Rosberg, …, Kristian Pietras, Alexander Pietras. bioRxiv 2025-12-22. DOI: 10.64898/2025.12.18.695184
-- Samples: n=2 FFPE mouse brain. HB_1089 female healthy; TP_1083 male primary RCAS/Nestin-Tv-a tumor. 3 µm sections.
-- Assay: Visium HD + CytAssist; Mouse Transcriptome Probe Set v2.0 (mm10-2020-A) + custom human PDGFB/RFP; Space Ranger 4.0.1; NovaSeq X.
-- Public 2026-03-29. BioStudies isPublic=true.
-- Processed (HEAD-confirmed, wget-able):
-  - HB_1089_outs_full.tar.gz 17.6 GB
-  - TP_1083_outs_full.tar.gz 12.3 GB
-  - metadata-spatial-*.tar.gz ~0.61 GB each
-  - references-spaceranger.tar.gz 10.3 GB (optional custom ref)
-  - https://ftp.ebi.ac.uk/biostudies/fire/E-MTAB-/420/E-MTAB-16420/Files/
-- FASTQ public on ENA ERP186828 (HEAD-confirmed):
-  - ERR16047924/25 healthy; ERR16047923/26 tumor
-  - Example: https://ftp.sra.ebi.ac.uk/vol1/run/ERR160/ERR16047924/1089_Normal_MouseBrain_1_1_S1_L001_R1_001.fastq.gz (3.57 GB)
-- Related Visium **v1** (not HD): E-MTAB-16421
+[Lindgren et al.](https://doi.org/10.64898/2025.12.18.695184) profiled two 3 µm FFPE mouse brain sections. `HB_1089` came from a healthy female mouse and `TP_1083` from a male mouse with a primary RCAS/Nestin-Tv-a tumor. [E-MTAB-16420](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-16420) became public on March 29, 2026.
 
-### Zenodo 10.5281/zenodo.17922854 (CC-BY-4.0)
+The study used Visium HD with CytAssist, the Mouse Transcriptome Probe Set v2.0 (mm10-2020-A), custom human PDGFB/RFP probes, a NovaSeq X sequencer and Space Ranger 4.0.1.
 
-Processed Seurat v5: visium-hd healthy/tumor at 8 µm and 16 µm (no 2 µm object listed). Open access.
+| [Processed files at BioStudies](https://ftp.ebi.ac.uk/biostudies/fire/E-MTAB-/420/E-MTAB-16420/Files/) | Approximate size |
+| --- | --- |
+| `HB_1089_outs_full.tar.gz` | 17.6 GB |
+| `TP_1083_outs_full.tar.gz` | 12.3 GB |
+| `metadata-spatial-*.tar.gz` | 0.61 GB each |
+| `references-spaceranger.tar.gz` (custom reference) | 10.3 GB |
 
-## Human HD mentioned but not deposited
+[ENA project ERP186828](https://www.ebi.ac.uk/ena/browser/view/ERP186828) lists FASTQ files for the healthy sample (`ERR16047924` and `ERR16047925`) and the tumor sample (`ERR16047923` and `ERR16047926`). One example is the [3.57 GB read 1 file for ERR16047924](https://ftp.sra.ebi.ac.uk/vol1/run/ERR160/ERR16047924/1089_Normal_MouseBrain_1_1_S1_L001_R1_001.fastq.gz). The related accession E-MTAB-16421 uses conventional Visium v1.
 
-- Ehime University single FFPE GBM case in Acta Histochem Cytochem 2026 (PMID 41810324, PMC12971178). No GEO/ArrayExpress accession.
-- 10x blog: Bayraktar group applied Visium HD to human FFPE GBM; public GBM-Space atlas is regular Visium (E-MTAB-17164), not HD.
+### Processed mouse data on Zenodo
 
-## Closest public Visium HD (not GBM)
+[Zenodo 17922854](https://doi.org/10.5281/zenodo.17922854) provides Seurat v5 objects for healthy and tumor tissue at 8 µm and 16 µm under CC BY 4.0. The record lists no 2 µm object.
 
-- 10x demo: mouse brain FF/FFPE; human colon/CRC. Example HEAD-OK: `https://cf.10xgenomics.com/samples/spatial-exp/3.0.0/Visium_HD_Mouse_Brain/Visium_HD_Mouse_Brain_binned_outputs.tar.gz` (4.62 GB)
-- GEO human brain HD (non-tumor): GSE342738 amygdala; GSE337131 caudate (Huntington).
+## Other reports of human Visium HD
 
-## Major public **regular Visium** GBM (use instead for human)
+- The [Ehime University case report](https://pubmed.ncbi.nlm.nih.gov/41810324/) describes a single FFPE GBM case ([full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12971178/)). The search found no associated GEO or ArrayExpress accession.
+- A 10x Genomics blog post describes the Bayraktar group's use of Visium HD in human FFPE GBM. The public GBM-Space release (E-MTAB-17164) uses conventional Visium.
 
-| Accession | Paper / note | Access |
-|---|---|---|
-| GSE237183 | Greenwald et al. Cell 2024 PMID 38653236; 13 IDH-wt GBM + 6 IDH-mut; FF Visium 55 µm. RAW.tar ~501 MB + SRA | public |
-| Zenodo 10.5281/zenodo.12624860 | same Cell 2024 processed | public |
-| E-MTAB-17164 | GBM-Space, 12 IDH-wt, 97 Visium sections; 198 public files (2026-09-12) | processed public |
-| EGAD00001015527 | GBM-Space FASTQ/CRAM ~1.3 TB | controlled EGA |
-| GSE242352 | Visium CytAssist FFPE glioma/GBM; PMID 40514380; RAW.tar 9.9 GB | processed public, no FASTQ |
-| 10x CytAssist Human Brain Cancer / GBM FFPE 11 mm | vendor demo, not HD | public |
-| GSE281796 | Nat Commun 2026 invasion blueprint PMID 41844611 | public processed |
-| GSE318562 | core-to-edge spatial (not HD) | public |
-| Dryad 10.5061/dryad.h70rxwdmj | Ravi et al. Cancer Cell 2022 PMID 35700707 | public |
-| GSE194329 | Ren et al. Visium of DMG+GBM (not Ravi) | public |
+## Visium HD examples in other tissues and diseases
 
-Do not confuse: 10x Xenium GBM demos; EGA EGAD50000001767 CytAssist (controlled); GSE341225 IDH-mut glioma not GBM.
+- 10x Genomics examples include fresh-frozen and FFPE mouse brain, human colon and colorectal cancer. The [mouse brain archive](https://cf.10xgenomics.com/samples/spatial-exp/3.0.0/Visium_HD_Mouse_Brain/Visium_HD_Mouse_Brain_binned_outputs.tar.gz) is about 4.62 GB.
+- GEO series GSE342738 and GSE337131 cover human amygdala and caudate tissue, respectively. The latter is a Huntington’s disease study.
 
-## Suggested next step
+## Other spatial datasets for human glioma
 
-If the project needs HD resolution now: download mouse E-MTAB-16420 (skip 10 GB reference unless re-aligning) + Zenodo 8/16 µm objects. For human tumor-margin biology: GSE237183 / GBM-Space Visium, not HD.
+| Accession | Study or material | Access |
+| --- | --- | --- |
+| GSE237183 | Greenwald et al., *Cell* (2024), PMID 38653236. Fresh-frozen Visium at 55 µm, 13 IDH-wildtype GBMs and 6 IDH-mutant tumors | Public archive (about 501 MB) and SRA |
+| Zenodo 10.5281/zenodo.12624860 | Processed data from Greenwald et al. | Public |
+| E-MTAB-17164 | GBM-Space, 12 IDH-wildtype cases and 97 Visium sections | Public processed data, 198 files at the time of the search |
+| EGAD00001015527 | GBM-Space FASTQ and CRAM files (about 1.3 TB) | Controlled through EGA |
+| GSE242352 | Visium CytAssist on FFPE glioma and GBM, PMID 40514380 | Public processed data (9.9 GB), no FASTQ in GEO |
+| 10x CytAssist Human Brain Cancer / GBM FFPE 11 mm | Conventional Visium demonstration | Public |
+| GSE281796 | Invasion study in *Nature Communications* (2026), PMID 41844611 | Public processed data |
+| GSE318562 | Core-to-edge spatial profiling | Public |
+| Dryad 10.5061/dryad.h70rxwdmj | Ravi et al., *Cancer Cell* (2022), PMID 35700707 | Public |
+| GSE194329 | Ren et al., Visium profiling of diffuse midline glioma and GBM | Public |
+
+Check the assay and diagnosis before combining datasets. The 10x Xenium GBM demonstrations use a separate platform. EGAD50000001767 is a controlled-access CytAssist dataset. GSE341225 covers IDH-mutant glioma.
+
+## Choosing a dataset
+
+For processed human Visium HD counts, see [GSE290724](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE290724). For a mouse study with Space Ranger outputs, see [E-MTAB-16420](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-16420). For human studies with multiple donors, the conventional Visium datasets above use a different spatial resolution.
